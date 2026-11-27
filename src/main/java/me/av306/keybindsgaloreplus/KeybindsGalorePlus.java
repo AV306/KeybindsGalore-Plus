@@ -9,7 +9,6 @@ import me.av306.liteconfig.ConfigManager;
 
 import org.jetbrains.annotations.NotNull;
 
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -123,8 +122,8 @@ public class KeybindsGalorePlus implements ClientModInitializer
         // Set config reload key
         CONFIG_RELOAD_KEYBIND = KeyMappingHelper.registerKeyMapping( new KeyMapping(
                     "key.keybindsgaloreplus.reloadconfigs",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_UNKNOWN,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.UNKNOWN.getValue(),
                 MOD_KEYBIND_CATEGORY
         ) );
 
