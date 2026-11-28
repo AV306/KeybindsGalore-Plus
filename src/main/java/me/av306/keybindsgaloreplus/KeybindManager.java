@@ -24,7 +24,7 @@ public class KeybindManager
      */
     public static boolean isIgnoredKey( InputConstants.Key key )
     {
-        return Configurations.IGNORED_KEYS.contains( key.getValue() ) ^ Configurations.INVERT_IGNORED_KEYS_LIST;
+        return Configurations.IGNORED_KEYS.contains( key.getName() ) ^ Configurations.INVERT_IGNORED_KEYS_LIST;
     }
 
     public static boolean isClickHoldKey( InputConstants.Key key )

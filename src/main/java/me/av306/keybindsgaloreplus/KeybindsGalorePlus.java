@@ -2,8 +2,6 @@ package me.av306.keybindsgaloreplus;
 
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import me.av306.liteconfig.ConfigManager;
 
@@ -52,47 +50,8 @@ public class KeybindsGalorePlus implements ClientModInitializer
     {
         LOGGER.info( "KeybindsGalore Plus initialising..." );
 
-        // Check for old configuration file and migrate (?)
-        if ( Files.exists( FabricLoader.getInstance().getConfigDir().resolve( "keybindsgaloreplus_config.properties" ) ) )
-        {
-            LOGGER.info( "Found old config file; will migrate it to the new format." );
-            try
-            {
-                Path oldConfigPath = FabricLoader.getInstance().getConfigDir().resolve( "keybindsgaloreplus_config.properties" );
-                Path newConfigPath = FabricLoader.getInstance().getConfigDir().resolve( "keybindsgaloreplus.properties" );
-
-                var lines = Files.readAllLines( oldConfigPath );
-                
-                for ( int i = 0; i < lines.size(); i++ )
-                {
-                    String line = lines.get( i );
-
-                    if ( !line.startsWith( "#" ) && line.contains( "=" ) )
-                    {
-                        String[] parts = line.split( "=", 2 );
-                        if ( parts.length == 2 )
-                        {
-                            String newLine = parts[0].toUpperCase() + "=" + parts[1];
-                            LOGGER.info( "Migrating config entry: {} -> {}", line, newLine );
-                            lines.set( i, newLine );
-                        }
-                        else
-                        {
-                            LOGGER.warn( "Skipping invalid config line during migration: {}", line );
-                        }
-                    }
-                }
-                
-                Files.write( newConfigPath, lines );
-                Files.delete( oldConfigPath );
-
-                LOGGER.info( "Successfully migrated old configuration file!" );
-            }
-            catch ( IOException e )
-            {
-                LOGGER.warn( "Failed to migrate old configuration file: {}", e.getLocalizedMessage() );
-            }
-        }
+        // Check for old configuration file and migrate
+        Configurations.Migrations.migrateConfigFileUnderOldName();
 
         // Initialise ConfigManager and load config file
         CONFIG_MANAGER = new ConfigManager(
@@ -100,11 +59,23 @@ public class KeybindsGalorePlus implements ClientModInitializer
             Configurations.class,
             null
         );
+
         KeybindsGalorePlus.LOGGER.info( "Loading configuration file..." );
         reloadConfigurations( Minecraft.getInstance() );
 
-        // There's no good, easy way to enable DEBUG level, so I'm just gonna
-        // cram a bunch of if statements around
+        // Perform GLFW keycode migration
+        Configurations.Migrations.migrateGLFWKeyCodesInConfigFile();
+        try
+        {
+            CONFIG_MANAGER.serialiseConfigurationsCompletely();
+        }
+        catch ( IOException e )
+        {
+            KeybindsGalorePlus.LOGGER.error( "IOException while saving config file after keycode migration: {}", e.getMessage() );
+            KeybindsGalorePlus.LOGGER.error( "Your config file may be broken! Please check IGNORED_KEYS_LIST." );
+        }
+
+        // There's no good, easy way to enable DEBUG level, so I'm just going to cram a bunch of if statements around
         LOGGER.info( "Debug mode: {}", Configurations.DEBUG );
 
         // (debug) Print all config fields
